@@ -10,7 +10,8 @@ export const profile = {
   roles: ['a Web Developer', 'an AI-Powered Builder', 'a Full-Stack Engineer', 'a Problem Solver'],
   intro:
     'Building high-velocity web solutions by embracing modern AI workflows without compromising core engineering principles. Fast execution, architectural clarity, and real-world results.',
-  photo: '/images/profile-photo.webp',
+  // foto utama (formal) & foto saat hover
+  photos: { formal: '/images/hero-suit.webp', alt: '/images/hero-kimono.webp' },
   whatsapp: 'https://api.whatsapp.com/send/?phone=6285643116008&text&type=phone_number&app_absent=0',
   socials: [
     { name: 'GitHub', href: 'https://github.com/BayuArlert', icon: 'github' },

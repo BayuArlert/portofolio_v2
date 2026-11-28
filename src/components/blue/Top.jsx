@@ -121,6 +121,41 @@ const useTyping = (words, speed = 85, pause = 1400) => {
   return text;
 };
 
+/* ───────── Foto hero: jas (utama) → kimono saat hover / tap ───────── */
+const HeroPhoto = () => {
+  const [alt, setAlt] = useState(false);
+  return (
+    <div
+      className={`pf-hero-photo relative ${alt ? 'is-alt' : ''}`}
+      // mouse: hover untuk ganti; layar sentuh: ketuk untuk ganti bolak-balik
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setAlt(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setAlt(false)}
+      onPointerUp={(e) => e.pointerType !== 'mouse' && setAlt((v) => !v)}
+      onFocus={() => setAlt(true)}
+      onBlur={() => setAlt(false)}
+      tabIndex={0}
+      role="img"
+      aria-label={`${profile.fullName} — arahkan kursor untuk melihat foto berkimono`}
+    >
+      <div className="pf-hero-glow" />
+      <img src={profile.photos.formal} alt="" width="880" height="900" className="pf-hero-img pf-hero-formal" draggable="false" />
+      <img src={profile.photos.alt} alt="" width="880" height="900" className="pf-hero-img pf-hero-alt" draggable="false" />
+      <Blossom size={42} className="pf-glow-img absolute right-[8%] top-[16%] pointer-events-none" />
+      <Blossom size={26} className="pf-glow-img absolute left-[10%] top-[42%] pointer-events-none" />
+      <span className="pf-hero-hint">
+        {alt ? (
+          '✿ Kimono'
+        ) : (
+          <>
+            <span className="pf-hint-mouse">✿ Hover me</span>
+            <span className="pf-hint-touch">✿ Tap me</span>
+          </>
+        )}
+      </span>
+    </div>
+  );
+};
+
 /* ───────── Hero ───────── */
 export const Hero = () => {
   const typed = useTyping(profile.roles);
@@ -137,8 +172,8 @@ export const Hero = () => {
   return (
     <section id="home" className="relative overflow-hidden pt-28 sm:pt-32">
       <FallingPetals />
-      <div className="pf-container relative grid items-end gap-10 md:grid-cols-[1.15fr_1fr]">
-        <motion.div variants={stagger} initial="hidden" animate="show" className="pb-10 md:pb-16">
+      <div className="pf-container relative grid items-end gap-8 md:grid-cols-[1fr_1.1fr] md:gap-6">
+        <motion.div variants={stagger} initial="hidden" animate="show" className="order-1 pb-4 md:order-2 md:pb-16 md:pl-4">
           <motion.p variants={item} className="mb-3 text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--muted)]">
             {profile.fullName}
           </motion.p>
@@ -181,24 +216,14 @@ export const Hero = () => {
           </motion.div>
         </motion.div>
 
-        {/* Visual kanan: foto potongan menempel di bawah hero, dengan cahaya biru di belakangnya */}
+        {/* Foto di kiri (badan menghadap ke kanan, ke arah teks) */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto w-[270px] sm:w-[330px] md:w-[380px] self-end"
+          className="order-2 mx-auto w-[300px] self-end sm:w-[380px] md:order-1 md:mx-0 md:w-full md:max-w-[480px]"
         >
-          <div className="absolute inset-x-[-10%] bottom-0 top-[12%] rounded-[50%] bg-[radial-gradient(ellipse_at_50%_55%,rgba(59,130,246,0.6),rgba(37,99,235,0.25)_45%,transparent_70%)] blur-2xl" />
-          <img
-            src={profile.photo}
-            alt={profile.fullName}
-            width="760"
-            height="912"
-            className="pf-portrait relative block w-full select-none"
-            draggable="false"
-          />
-          <Blossom size={44} className="pf-glow-img absolute right-[-2%] top-[14%]" />
-          <Blossom size={28} className="pf-glow-img absolute left-[0%] top-[40%]" />
+          <HeroPhoto />
         </motion.div>
       </div>
     </section>
