@@ -1,19 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import Lenis from 'lenis';
-import HeroSection from './components/HeroSection';
-import AboutSection from './components/AboutSection';
-import SkillsSection from './components/SkillsSection';
-import ProjectsSection from './components/ProjectsSection';
-import ExperienceSection from './components/ExperienceSection';
-import CertificateSection from './components/CertificateSection';
-import PageLoader from './components/PageLoader';
-import CustomCursor from './components/CustomCursor';
+import { Navbar, Hero, TechBand } from './components/blue/Top';
+import { About, Certificates, Education, Skills, Projects, Contact, Footer } from './components/blue/Sections';
 import './App.css';
+import './portfolio.css';
 
 function App() {
-  const [loading, setLoading] = useState(true);
-  const [is3DReady, setIs3DReady] = useState(false);
-
   // ── Lenis smooth scroll ──
   useEffect(() => {
     const lenis = new Lenis({
@@ -23,6 +15,7 @@ function App() {
       wheelMultiplier: 0.9,
       touchMultiplier: 1.5,
     });
+    window.__lenis = lenis;
 
     let rafId;
     const raf = (time) => {
@@ -34,26 +27,24 @@ function App() {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      delete window.__lenis;
     };
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
-      {/* ── Neo-Brutalist Cyber Cursor (Hanya aktif di desktop) ── */}
-      <CustomCursor />
-
-      {loading && (
-        <PageLoader
-          is3DReady={is3DReady}
-          onComplete={() => setLoading(false)}
-        />
-      )}
-      <HeroSection on3DLoaded={() => setIs3DReady(true)} startTyping={!loading} />
-      <AboutSection />
-      <SkillsSection />
-      <ProjectsSection />
-      {/* <ExperienceSection /> */}
-      <CertificateSection />
+    <div className="pf-root">
+      <Navbar />
+      <main>
+        <Hero />
+        <TechBand />
+        <About />
+        <Certificates />
+        <Education />
+        <Skills />
+        <Projects />
+        <Contact />
+      </main>
+      <Footer />
     </div>
   );
 }

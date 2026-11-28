@@ -1,0 +1,226 @@
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, Send, FolderGit2 } from 'lucide-react';
+import { profile, navLinks, techBand } from '../../data/portfolio';
+import { Blossom, FallingPetals } from './Decor';
+import { BrandIcon, socialBg, scrollToId } from './shared';
+
+/* ───────── Navbar ───────── */
+export const Navbar = () => {
+  const [active, setActive] = useState('home');
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    navLinks.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  const go = (id) => {
+    setOpen(false);
+    scrollToId(id);
+  };
+
+  const [first, rest] = [profile.shortName.slice(0, 2), profile.shortName.slice(2)];
+
+  return (
+    <header className="fixed inset-x-0 top-3 sm:top-5 z-50 px-4">
+      <nav className="mx-auto flex max-w-[760px] items-center justify-between gap-4 rounded-2xl border border-white/40 bg-gradient-to-r from-[#e0f2fe] via-[#dbeafe] to-[#bfdbfe] px-4 py-2.5 shadow-[0_8px_30px_-8px_rgba(59,130,246,0.6)] text-[#0b1a3a]">
+        <button onClick={() => go('home')} className="text-base font-extrabold tracking-wide cursor-pointer">
+          <span className="text-[#1d4ed8]">{first}</span>
+          {rest}
+        </button>
+
+        <ul className="hidden md:flex items-center gap-5 text-[11px] font-bold">
+          {navLinks.map((l) => (
+            <li key={l.id}>
+              <button
+                onClick={() => go(l.id)}
+                className={`pf-nav-link cursor-pointer ${active === l.id ? 'active text-[#1d4ed8]' : ''}`}
+              >
+                {l.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-2">
+          <a
+            href={profile.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8] px-4 py-1.5 text-[11px] font-bold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.9)] hover:brightness-110 transition"
+          >
+            Hire Me
+          </a>
+          <button
+            className="md:hidden p-1.5 rounded-lg hover:bg-white/50 cursor-pointer"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle menu"
+          >
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="md:hidden mx-auto mt-2 max-w-[760px] rounded-2xl border border-[var(--line)] bg-[#0f1833]/95 backdrop-blur p-2 text-sm font-bold"
+          >
+            {navLinks.map((l) => (
+              <li key={l.id}>
+                <button
+                  onClick={() => go(l.id)}
+                  className={`w-full text-left px-4 py-3 rounded-xl cursor-pointer ${
+                    active === l.id ? 'bg-[#1d4ed8]/25 text-[var(--blue-bright)]' : 'text-[var(--text)]'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+};
+
+/* ───────── Typing effect ───────── */
+const useTyping = (words, speed = 85, pause = 1400) => {
+  const [text, setText] = useState('');
+  const [i, setI] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const word = words[i % words.length];
+    let t;
+    if (!deleting && text === word) t = setTimeout(() => setDeleting(true), pause);
+    else if (deleting && text === '') {
+      setDeleting(false);
+      setI((v) => v + 1);
+    } else {
+      t = setTimeout(
+        () => setText(word.slice(0, text.length + (deleting ? -1 : 1))),
+        deleting ? speed / 2 : speed
+      );
+    }
+    return () => clearTimeout(t);
+  }, [text, deleting, i, words, speed, pause]);
+
+  return text;
+};
+
+/* ───────── Hero ───────── */
+export const Hero = () => {
+  const typed = useTyping(profile.roles);
+
+  const stagger = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+  };
+  const item = {
+    hidden: { opacity: 0, y: 24 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+  };
+
+  return (
+    <section id="home" className="relative overflow-hidden pt-28 sm:pt-32">
+      <FallingPetals />
+      <div className="pf-container relative grid items-end gap-10 md:grid-cols-[1.15fr_1fr]">
+        <motion.div variants={stagger} initial="hidden" animate="show" className="pb-10 md:pb-16">
+          <motion.p variants={item} className="mb-3 text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--muted)]">
+            {profile.fullName}
+          </motion.p>
+          <motion.h1 variants={item} className="flex items-center gap-2 sm:gap-3 text-[2.1rem] leading-tight sm:text-5xl font-extrabold">
+            <Blossom size={30} className="pf-glow-img shrink-0" />
+            <span>
+              Hi, I&apos;m <span className="text-blue-neon">{profile.shortName}</span>
+            </span>
+            <Blossom size={30} className="pf-glow-img shrink-0" />
+          </motion.h1>
+          <motion.p variants={item} className="mt-2 min-h-[1.5em] text-xl sm:text-3xl font-bold text-[var(--blue-bright)]">
+            I&apos;m {typed}
+            <span className="pf-caret" />
+          </motion.p>
+          <motion.p variants={item} className="mt-5 max-w-[520px] text-[13px] sm:text-sm leading-relaxed text-[var(--muted)]">
+            {profile.intro}
+          </motion.p>
+          <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-4">
+            <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer" className="pf-btn">
+              <Send size={16} /> Get In Touch
+            </a>
+            <button onClick={() => scrollToId('projects')} className="pf-btn-ghost cursor-pointer">
+              <FolderGit2 size={16} /> View Projects
+            </button>
+          </motion.div>
+          <motion.div variants={item} className="mt-6 flex items-center gap-3">
+            {profile.socials.map((s) => (
+              <a
+                key={s.name}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.name}
+                className="pf-social"
+                style={{ background: socialBg[s.icon] }}
+              >
+                <BrandIcon name={s.icon} className="text-base" />
+              </a>
+            ))}
+          </motion.div>
+        </motion.div>
+
+        {/* Visual kanan: foto potongan menempel di bawah hero, dengan cahaya biru di belakangnya */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto w-[270px] sm:w-[330px] md:w-[380px] self-end"
+        >
+          <div className="absolute inset-x-[-10%] bottom-0 top-[12%] rounded-[50%] bg-[radial-gradient(ellipse_at_50%_55%,rgba(59,130,246,0.6),rgba(37,99,235,0.25)_45%,transparent_70%)] blur-2xl" />
+          <img
+            src={profile.photo}
+            alt={profile.fullName}
+            width="760"
+            height="912"
+            className="pf-portrait relative block w-full select-none"
+            draggable="false"
+          />
+          <Blossom size={44} className="pf-glow-img absolute right-[-2%] top-[14%]" />
+          <Blossom size={28} className="pf-glow-img absolute left-[0%] top-[40%]" />
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+/* ───────── Strip teknologi (gradient biru) ───────── */
+export const TechBand = () => {
+  const list = [...techBand, ...techBand];
+  return (
+    <div className="relative overflow-hidden border-y border-[#1e3a8a]/60 bg-gradient-to-b from-[#0d1530] via-[#13307a] to-[#1d4ed8] py-5">
+      <div className="pf-marquee flex w-max items-center">
+        {list.map((t, i) => (
+          <div key={i} className="flex items-center gap-3 px-8 sm:px-12 text-xs text-[#dbeafe]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[var(--sky)] shadow-[0_0_14px_rgba(125,211,252,0.5)]">
+              <BrandIcon name={t.icon} className="text-base" />
+            </span>
+            {t.name}
+            <span className="ml-8 sm:ml-12 h-5 w-px bg-white/20" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
