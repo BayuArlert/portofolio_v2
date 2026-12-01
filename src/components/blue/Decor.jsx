@@ -2,7 +2,7 @@
 
 /** Bunga 5 kelopak kecil — dipakai di samping judul section */
 export const Blossom = ({ size = 28, className = '', light = '#dbeafe', mid = '#60a5fa', core = '#1d4ed8' }) => (
-  <svg width={size} height={size} viewBox="-50 -50 100 100" className={className} aria-hidden="true">
+  <svg style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }} viewBox="-50 -50 100 100" className={className} aria-hidden="true">
     <defs>
       <radialGradient id={`pet-${size}`} cx="0" cy="-20" r="40" gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={light} />

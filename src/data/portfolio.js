@@ -115,9 +115,17 @@ export const skillGroups = [
   },
 ];
 
+export const projectFilters = [
+  { id: 'all', label: 'All' },
+  { id: 'web', label: 'Web Apps' },
+  { id: 'scraping', label: 'Scraping' },
+];
+
+// category: salah satu id di projectFilters
 export const projects = [
   {
     title: 'School Tuition Payment',
+    category: 'web',
     description:
       'Web app for managing tuition payments digitally — student data, bill checking, payment history, receipt printing, and real-time financial reports.',
     tech: ['Laravel', 'Bootstrap', 'MySQL'],
@@ -127,6 +135,7 @@ export const projects = [
   },
   {
     title: 'Scanner Image – Phone Extractor',
+    category: 'web',
     description:
       'Scan images to automatically detect and extract phone numbers using the Gemini API. Retrieve contact data from photos quickly and accurately.',
     tech: ['JavaScript', 'Vite', 'Gemini API'],
@@ -136,6 +145,7 @@ export const projects = [
   },
   {
     title: 'Barbershop Management',
+    category: 'web',
     description:
       'Barbershop booking & management system: appointment scheduling, staff management, customer queue, and revenue analytics in one dashboard.',
     tech: ['Laravel', 'React', 'MySQL'],
@@ -144,6 +154,7 @@ export const projects = [
   },
   {
     title: 'Clinic Management System',
+    category: 'web',
     description:
       'Clinic platform covering patient registration, doctor scheduling, medical records, and appointment booking — built for real healthcare workflows.',
     tech: ['Laravel', 'React', 'MySQL'],
@@ -152,6 +163,7 @@ export const projects = [
   },
   {
     title: 'Google Maps & Web Data Scraper',
+    category: 'scraping',
     description:
       'Automated lead generation from Google Maps and target sites — names, ratings, phone numbers, addresses, websites — exported as clean datasets.',
     tech: ['Web Scraping', 'Lead Gen', 'Automation'],
@@ -160,6 +172,7 @@ export const projects = [
   },
   {
     title: 'Job Portal Scraper (Octoparse)',
+    category: 'scraping',
     description:
       'Multi-page Octoparse workflows for job portals and directories with pagination loops, dynamic scrolling, nested extraction, and Excel/CSV export.',
     tech: ['Octoparse', 'Web Scraping', 'Automation'],

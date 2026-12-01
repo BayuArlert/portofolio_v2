@@ -27,8 +27,8 @@ export const HangingFan = ({ className = '' }) => (
    Bunga yang bisa diklik: tiap klik menjatuhkan kelopak SVG
    dari titik yang diklik.
    ───────────────────────────────────────────────────────────── */
-const PETAL_PATH = 'M10 0 C 17 4 20 13 16 21 C 13 26 7 26 4 21 C 0 13 3 4 8 1 L 9 3 Z';
-const PETAL_COLORS = [
+export const PETAL_PATH = 'M10 0 C 17 4 20 13 16 21 C 13 26 7 26 4 21 C 0 13 3 4 8 1 L 9 3 Z';
+export const PETAL_COLORS = [
   ['#ffffff', '#93a8f5'],
   ['#eef2ff', '#6b84ee'],
   ['#dbe4ff', '#4f6be0'],
@@ -137,7 +137,7 @@ export const BlossomBurst = ({ className = '' }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-[#0f1833]/80 px-3 py-1 text-[10px] text-[var(--muted)] backdrop-blur"
+            className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-[#0f1833]/80 px-3 py-1 text-[0.6875rem] text-[var(--muted)] backdrop-blur"
           >
             ✿ klik bunganya
           </motion.span>

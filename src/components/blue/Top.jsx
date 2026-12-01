@@ -11,15 +11,29 @@ export const Navbar = () => {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
-    navLinks.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
+    // Section terakhir yang sudah melewati tengah layar. Elemen dicari ulang setiap kali,
+    // karena About & Certificates diganti saat tata letak berubah (layar diputar / diubah ukurannya).
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const mid = window.innerHeight * 0.5;
+      const current = navLinks.filter((l) => {
+        const el = document.getElementById(l.id);
+        return el && el.getBoundingClientRect().top <= mid;
+      }).pop();
+      if (current) setActive(current.id);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
   }, []);
 
   const go = (id) => {
@@ -30,14 +44,14 @@ export const Navbar = () => {
   const [first, rest] = [profile.shortName.slice(0, 2), profile.shortName.slice(2)];
 
   return (
-    <header className="fixed inset-x-0 top-3 sm:top-5 z-50 px-4">
-      <nav className="mx-auto flex max-w-[760px] items-center justify-between gap-4 rounded-2xl border border-white/40 bg-gradient-to-r from-[#e0f2fe] via-[#dbeafe] to-[#bfdbfe] px-4 py-2.5 shadow-[0_8px_30px_-8px_rgba(59,130,246,0.6)] text-[#0b1a3a]">
-        <button onClick={() => go('home')} className="text-base font-extrabold tracking-wide cursor-pointer">
+    <header className="pf-header fixed inset-x-0 top-3 sm:top-5 z-50 px-4">
+      <nav className="mx-auto flex max-w-[47.5rem] items-center justify-between gap-4 rounded-2xl border border-white/40 bg-gradient-to-r from-[#e0f2fe] via-[#dbeafe] to-[#bfdbfe] px-4 py-2.5 shadow-[0_8px_30px_-8px_rgba(59,130,246,0.6)] text-[#0b1a3a]">
+        <button onClick={() => go('home')} className="py-2 -my-2 text-base font-extrabold tracking-wide cursor-pointer">
           <span className="text-[#1d4ed8]">{first}</span>
           {rest}
         </button>
 
-        <ul className="hidden md:flex items-center gap-5 text-[11px] font-bold">
+        <ul className="hidden md:flex items-center gap-5 text-[0.75rem] font-bold">
           {navLinks.map((l) => (
             <li key={l.id}>
               <button
@@ -55,16 +69,16 @@ export const Navbar = () => {
             href={profile.whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8] px-4 py-1.5 text-[11px] font-bold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.9)] hover:brightness-110 transition"
+            className="rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8] pf-hire px-4 py-1.5 text-[0.75rem] font-bold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.9)] hover:brightness-110 transition"
           >
             Hire Me
           </a>
           <button
-            className="md:hidden p-1.5 rounded-lg hover:bg-white/50 cursor-pointer"
+            className="md:hidden p-2.5 -m-1 rounded-lg hover:bg-white/50 cursor-pointer"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
           >
-            {open ? <X size={20} /> : <Menu size={20} />}
+            {open ? <X size="1.25rem" /> : <Menu size="1.25rem" />}
           </button>
         </div>
       </nav>
@@ -75,7 +89,7 @@ export const Navbar = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="md:hidden mx-auto mt-2 max-w-[760px] rounded-2xl border border-[var(--line)] bg-[#0f1833]/95 backdrop-blur p-2 text-sm font-bold"
+            className="md:hidden mx-auto mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto max-w-[47.5rem] rounded-2xl border border-[var(--line)] bg-[#0f1833]/95 backdrop-blur p-2 text-sm font-bold"
           >
             {navLinks.map((l) => (
               <li key={l.id}>
@@ -170,33 +184,33 @@ export const Hero = () => {
   };
 
   return (
-    <section id="home" className="relative overflow-hidden pt-28 sm:pt-32">
+    <section id="home" className="pf-hero relative flex flex-col justify-end overflow-hidden pt-28 sm:pt-32">
       <FallingPetals />
-      <div className="pf-container relative grid items-end gap-8 md:grid-cols-[1fr_1.1fr] md:gap-6">
-        <motion.div variants={stagger} initial="hidden" animate="show" className="order-1 pb-4 md:order-2 md:pb-16 md:pl-4">
-          <motion.p variants={item} className="mb-3 text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--muted)]">
+      <div className="pf-container pf-hero-grid relative grid items-end gap-8 md:grid-cols-[1fr_1.1fr] md:gap-6">
+        <motion.div variants={stagger} initial="hidden" animate="show" className="pf-hero-text order-1 pb-4 md:order-2 md:self-center md:pb-16 md:pl-4">
+          <motion.p variants={item} className="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.3em] text-[var(--muted)]">
             {profile.fullName}
           </motion.p>
-          <motion.h1 variants={item} className="flex items-center gap-2 sm:gap-3 text-[2.1rem] leading-tight sm:text-5xl font-extrabold">
+          <motion.h1 variants={item} className="flex items-center gap-2 sm:gap-3 text-[clamp(1.75rem,9vw,2.1rem)] leading-tight sm:text-5xl md:text-[2.1rem] lg:text-5xl font-extrabold">
             <Blossom size={30} className="pf-glow-img shrink-0" />
             <span>
               Hi, I&apos;m <span className="text-blue-neon">{profile.shortName}</span>
             </span>
             <Blossom size={30} className="pf-glow-img shrink-0" />
           </motion.h1>
-          <motion.p variants={item} className="mt-2 min-h-[1.5em] text-xl sm:text-3xl font-bold text-[var(--blue-bright)]">
+          <motion.p variants={item} className="mt-2 min-h-[1.5em] text-xl sm:text-3xl md:text-2xl lg:text-3xl font-bold text-[var(--blue-bright)]">
             I&apos;m {typed}
             <span className="pf-caret" />
           </motion.p>
-          <motion.p variants={item} className="mt-5 max-w-[520px] text-[13px] sm:text-sm leading-relaxed text-[var(--muted)]">
+          <motion.p variants={item} className="mt-5 max-w-[32.5rem] text-[0.875rem] sm:text-sm leading-relaxed text-[var(--muted)]">
             {profile.intro}
           </motion.p>
           <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-4">
             <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer" className="pf-btn">
-              <Send size={16} /> Get In Touch
+              <Send size="1rem" /> Get In Touch
             </a>
             <button onClick={() => scrollToId('projects')} className="pf-btn-ghost cursor-pointer">
-              <FolderGit2 size={16} /> View Projects
+              <FolderGit2 size="1rem" /> View Projects
             </button>
           </motion.div>
           <motion.div variants={item} className="mt-6 flex items-center gap-3">
@@ -221,7 +235,7 @@ export const Hero = () => {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="order-2 mx-auto w-[300px] self-end sm:w-[380px] md:order-1 md:mx-0 md:w-full md:max-w-[480px]"
+          className="pf-hero-figure order-2 mx-auto w-[min(18.75rem,100%)] self-end sm:w-[23.75rem] md:order-1 md:mx-0 md:w-full md:max-w-[33rem]"
         >
           <HeroPhoto />
         </motion.div>
