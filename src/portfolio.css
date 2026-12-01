@@ -15,7 +15,10 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-html { scroll-behavior: auto; }
+/* 16px sampai laptop, lalu ikut membesar di monitor besar (1080p ≈ 18px, 1440p ≈ 24px, 4K ≈ 36px).
+   Semua ukuran memakai rem, jadi tata letak membesar secara proporsional. */
+html { scroll-behavior: auto; font-size: clamp(100%, min(0.95vw, 1.8vh), 40px); }
+@media (max-width: 1535px) { html { font-size: 100%; } }
 
 body {
   background: var(--bg);
@@ -32,12 +35,12 @@ body {
   color: var(--text);
   font-family: var(--font-mono);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip; /* bukan hidden: hidden mematikan position: sticky */
 }
 
 .pf-container {
   width: 100%;
-  max-width: 1120px;
+  max-width: 70rem;
   margin: 0 auto;
   padding: 0 16px;
 }
@@ -63,8 +66,8 @@ body {
 .pf-tag {
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
-  padding: 4px 10px;
+  font-size: 0.6875rem;
+  padding: 0.25rem 0.625rem;
   border-radius: 999px;
   color: #bfdbfe;
   background: rgba(59, 130, 246, 0.14);
@@ -77,9 +80,9 @@ body {
   align-items: center;
   gap: 8px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #fff;
-  padding: 12px 22px;
+  padding: 0.75rem 1.375rem;
   border-radius: 999px;
   background: linear-gradient(90deg, #2563eb, #38bdf8);
   box-shadow: 0 6px 24px -6px rgba(56, 189, 248, 0.7);
@@ -92,9 +95,9 @@ body {
   align-items: center;
   gap: 8px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--text);
-  padding: 11px 20px;
+  padding: 0.6875rem 1.25rem;
   border-radius: 999px;
   border: 1px solid rgba(96, 165, 250, 0.45);
   transition: background .2s, border-color .2s;
@@ -102,8 +105,8 @@ body {
 .pf-btn-ghost:hover { background: rgba(59, 130, 246, 0.12); border-color: var(--blue-bright); }
 
 .pf-social {
-  width: 38px;
-  height: 38px;
+  width: 2.375rem;
+  height: 2.375rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -155,9 +158,9 @@ body {
 .pf-hero-hint {
   position: absolute;
   left: 50%;
-  bottom: 18px;
+  bottom: 1.125rem;
   transform: translateX(-50%);
-  font-size: 10px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: .08em;
   color: #dbeafe;
@@ -171,6 +174,40 @@ body {
 }
 @media (hover: hover) { .pf-hint-touch { display: none; } }
 @media (hover: none) { .pf-hint-mouse { display: none; } }
+
+/* ─── Penyesuaian per jenis layar ─── */
+/* hero memenuhi layar pertama (dikurangi strip teknologi) di layar landscape */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 6/5) {
+  .pf-hero { min-height: min(calc(100svh - 4.7rem), 58rem); }
+}
+/* monitor besar: foto hero ikut mengisi ruang */
+@media (min-width: 1536px) and (min-height: 860px) and (min-aspect-ratio: 6/5) {
+  .pf-hero { padding-top: 7rem; }
+  .pf-hero-grid { max-width: 78rem; grid-template-columns: 1.12fr 1fr; gap: 1rem; }
+  .pf-hero-figure { max-width: min(42rem, calc(100svh - 12.5rem)); }
+}
+/* HP landscape: dua kolom yang ringkas */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pf-header { top: 0.4rem; }
+  .pf-hero { padding-top: 4.75rem; }
+  .pf-hero-grid { grid-template-columns: 0.8fr 1.2fr; gap: 1rem; }
+  .pf-hero-text { order: 2; align-self: center; padding-bottom: 1rem; }
+  .pf-hero-text h1 { font-size: 1.75rem; }
+  .pf-hero-text > p:nth-child(3) { font-size: 1.25rem; }
+  .pf-hero-text > * { margin-top: 0.5rem; }
+  .pf-hero-text > *:first-child { margin: 0; }
+  .pf-hero-figure { order: 1; width: 100%; max-width: 17rem; }
+}
+/* layar sentuh: target ketuk cukup besar dan teks kecil dinaikkan */
+@media (pointer: coarse), (max-width: 767px) {
+  .pf-link { min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .pf-social { width: 2.75rem; height: 2.75rem; }
+  .pf-hire { padding-block: 0.6rem; }
+  .pf-nav-link { padding-block: 0.8rem; }
+  .pf-nav-link::after { bottom: 0.4rem; }
+  .pf-btn, .pf-btn-ghost, .pf-filter { min-height: 2.75rem; }
+}
+@media (max-width: 1119px) { .pf-tag { font-size: 0.75rem; } }
 
 /* Typing caret */
 .pf-caret {
@@ -215,11 +252,11 @@ body {
 }
 .pf-marquee { animation: pf-marquee 28s linear infinite; }
 
-.pf-nav-link { position: relative; }
+.pf-nav-link { position: relative; padding-block: 0.4rem; }
 .pf-nav-link::after {
   content: '';
   position: absolute;
-  left: 0; right: 0; bottom: -4px;
+  left: 0; right: 0; bottom: 0;
   height: 2px;
   border-radius: 2px;
   background: var(--blue-deep);
@@ -245,15 +282,49 @@ body {
   will-change: transform;
 }
 @keyframes pf-fan-swing {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+  0%, 100% { transform: rotate(calc(-3deg * var(--swing, 1))); }
+  50% { transform: rotate(calc(3deg * var(--swing, 1))); }
 }
 @keyframes pf-tassel-swing {
-  0%, 100% { transform: rotate(7deg); }
-  50% { transform: rotate(-7deg); }
+  0%, 100% { transform: rotate(calc(7deg * var(--swing, 1) + var(--lag, 0deg))); }
+  50% { transform: rotate(calc(-7deg * var(--swing, 1) + var(--lag, 0deg))); }
+}
+/* kibasan: --swing (0..1) meredam ayunan diam, --lag memiringkan rumbai;
+   keduanya diatur dari progres scroll di FanFlow.jsx */
+.pf-fan-flap { transform-origin: 51% 70% !important; will-change: transform; }
+
+/* Projects: kilau mengikuti kursor + screenshot bergeser saat hover */
+.pf-tilt .pf-card:hover { transform: none; }
+.pf-tilt .pf-card { transition: border-color .25s, box-shadow .25s, background .25s; }
+.pf-tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(125, 211, 252, 0.28), transparent 70%);
+}
+.pf-pan { object-position: 0% 0%; transition: object-position .8s ease-out, transform .6s; }
+@media (hover: hover) {
+  .pf-tilt:hover .pf-tilt-glare { opacity: 1; }
+  .pf-tilt:hover .pf-pan { object-position: 100% 100%; transform: scale(1.06); transition: object-position 4s linear, transform .6s; }
 }
 
+/* Skills: pohon sakura */
+.pf-tree-part { transition: opacity .35s; }
+.pf-tree-part.is-off { opacity: .22; }
+.pf-flower-spin { transition: transform .7s cubic-bezier(.22, 1, .36, 1), filter .35s; }
+.pf-flower-label { transition: background .3s, border-color .3s, color .3s; background: #14224d; }
+.is-on .pf-flower-spin { filter: drop-shadow(0 0 9px rgba(125, 211, 252, 0.9)); transform: scale(1.15); }
+.is-on .pf-flower-label { background: #1d4ed8; border-color: var(--sky); color: #fff; }
+.pf-flower:hover .pf-flower-spin { transform: scale(1.4) rotate(144deg); }
+
+@keyframes pf-spin { to { transform: rotate(360deg); } }
+.pf-slow-spin { animation: pf-spin 40s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .pf-slow-spin { animation: none; }
+  .pf-pan, .pf-flower-spin { transition: none !important; transform: none !important; }
   .pf-petal, .pf-float, .pf-marquee, .pf-caret, .pf-fan-body, .pf-fan-tassel { animation: none !important; }
   .pf-hero-img { transition: opacity .3s !important; transform: none !important; filter: none !important; }
 }

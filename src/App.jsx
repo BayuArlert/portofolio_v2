@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 import { Navbar, Hero, TechBand } from './components/blue/Top';
-import { About, Certificates, Education, Skills, Projects, Contact, Footer } from './components/blue/Sections';
+import { AboutCertificates } from './components/blue/FanFlow';
+import { Education, Footer } from './components/blue/Sections';
+import { Skills } from './components/blue/Skills';
+import { Projects } from './components/blue/Projects';
+import { Contact } from './components/blue/Contact';
 import './App.css';
 import './portfolio.css';
 
@@ -37,8 +41,7 @@ function App() {
       <main>
         <Hero />
         <TechBand />
-        <About />
-        <Certificates />
+        <AboutCertificates />
         <Education />
         <Skills />
         <Projects />
