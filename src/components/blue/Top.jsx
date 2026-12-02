@@ -135,6 +135,14 @@ const useTyping = (words, speed = 85, pause = 1400) => {
   return text;
 };
 
+/* dipisah supaya ketikan tidak merender ulang seluruh hero setiap huruf */
+const Typed = () => (
+  <>
+    {useTyping(profile.roles)}
+    <span className="pf-caret" />
+  </>
+);
+
 /* ───────── Foto hero: jas (utama) → kimono saat hover / tap ───────── */
 const HeroPhoto = () => {
   const [alt, setAlt] = useState(false);
@@ -172,8 +180,6 @@ const HeroPhoto = () => {
 
 /* ───────── Hero ───────── */
 export const Hero = () => {
-  const typed = useTyping(profile.roles);
-
   const stagger = {
     hidden: {},
     show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
@@ -199,8 +205,7 @@ export const Hero = () => {
             <Blossom size={30} className="pf-glow-img shrink-0" />
           </motion.h1>
           <motion.p variants={item} className="mt-2 min-h-[1.5em] text-xl sm:text-3xl md:text-2xl lg:text-3xl font-bold text-[var(--blue-bright)]">
-            I&apos;m {typed}
-            <span className="pf-caret" />
+            I&apos;m <Typed />
           </motion.p>
           <motion.p variants={item} className="mt-5 max-w-[32.5rem] text-[0.875rem] sm:text-sm leading-relaxed text-[var(--muted)]">
             {profile.intro}

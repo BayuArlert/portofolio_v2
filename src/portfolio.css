@@ -148,10 +148,11 @@ body {
     linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%),
     linear-gradient(to bottom, transparent 0%, #000 16%, #000 100%);
   mask-composite: intersect;
-  transition: opacity .8s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1), filter .8s;
+  transition: opacity .8s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity, transform;
 }
-.pf-hero-alt { opacity: 0; transform: scale(1.03); filter: blur(4px) brightness(1.15); }
-.pf-hero-photo.is-alt .pf-hero-alt { opacity: 1; transform: scale(1); filter: none; }
+.pf-hero-alt { opacity: 0; transform: scale(1.03); }
+.pf-hero-photo.is-alt .pf-hero-alt { opacity: 1; transform: scale(1); }
 .pf-hero-photo.is-alt .pf-hero-formal { opacity: 0; transform: scale(0.98); }
 .pf-hero-photo.is-alt .pf-hero-glow { opacity: 1.6; }
 .pf-hero-photo:focus-visible .pf-hero-hint { outline: 2px solid var(--blue-bright); }
@@ -166,9 +167,8 @@ body {
   color: #dbeafe;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(15, 24, 51, 0.7);
+  background: rgba(15, 24, 51, 0.92);
   border: 1px solid rgba(96, 165, 250, 0.4);
-  backdrop-filter: blur(6px);
   pointer-events: none;
   white-space: nowrap;
 }
@@ -295,29 +295,37 @@ body {
 
 /* Projects: kilau mengikuti kursor + screenshot bergeser saat hover */
 .pf-tilt .pf-card:hover { transform: none; }
-.pf-tilt .pf-card { transition: border-color .25s, box-shadow .25s, background .25s; }
+.pf-tilt .pf-card { transition: border-color .25s; }
+.pf-tilt:hover .pf-card { will-change: transform; }
 .pf-tilt-glare {
   position: absolute;
-  inset: 0;
+  left: -260px;
+  top: -260px;
+  width: 520px;
+  height: 520px;
   pointer-events: none;
   opacity: 0;
   transition: opacity .3s;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(125, 211, 252, 0.28), transparent 70%);
+  /* digeser dengan transform, jadi tidak digambar ulang tiap gerakan mouse */
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.28), transparent 70%);
 }
-.pf-pan { object-position: 0% 0%; transition: object-position .8s ease-out, transform .6s; }
+.pf-pan { object-position: 0% 0%; transform-origin: 0 0; transition: transform .8s ease-out; }
 @media (hover: hover) {
   .pf-tilt:hover .pf-tilt-glare { opacity: 1; }
-  .pf-tilt:hover .pf-pan { object-position: 100% 100%; transform: scale(1.06); transition: object-position 4s linear, transform .6s; }
+  .pf-tilt:hover .pf-pan { transform: scale(1.18) translate(-12%, -8%); transition: transform 3.5s ease-out; }
 }
 
 /* Skills: pohon sakura */
-.pf-tree-part { transition: opacity .35s; }
+/* mouse hanya dicek terhadap kotak bunga & label, bukan terhadap garis SVG dahan (berat) */
+.pf-tree svg, .pf-tree .pf-petal { pointer-events: none; }
+.pf-tree-part { transition: opacity .2s; }
+svg .pf-tree-part { transition: none; }
 .pf-tree-part.is-off { opacity: .22; }
-.pf-flower-spin { transition: transform .7s cubic-bezier(.22, 1, .36, 1), filter .35s; }
-.pf-flower-label { transition: background .3s, border-color .3s, color .3s; background: #14224d; }
-.is-on .pf-flower-spin { filter: drop-shadow(0 0 9px rgba(125, 211, 252, 0.9)); transform: scale(1.15); }
+.pf-flower-spin { transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+.pf-flower-label { background: #14224d; }
 .is-on .pf-flower-label { background: #1d4ed8; border-color: var(--sky); color: #fff; }
-.pf-flower:hover .pf-flower-spin { transform: scale(1.4) rotate(144deg); }
+.is-on .pf-group-title { background: #1d4ed8; border-color: var(--sky); color: #fff; box-shadow: 0 0 24px rgba(96, 165, 250, 0.75); }
+.pf-flower.is-spin .pf-flower-spin { transform: scale(1.4) rotate(144deg); }
 
 @keyframes pf-spin { to { transform: rotate(360deg); } }
 .pf-slow-spin { animation: pf-spin 40s linear infinite; }
@@ -327,4 +335,12 @@ body {
   .pf-pan, .pf-flower-spin { transition: none !important; transform: none !important; }
   .pf-petal, .pf-float, .pf-marquee, .pf-caret, .pf-fan-body, .pf-fan-tassel { animation: none !important; }
   .pf-hero-img { transition: opacity .3s !important; transform: none !important; filter: none !important; }
+}
+
+/* ─── Kursor kunai ───
+   Kursor bawaan browser (digerakkan sistem, bukan JS), jadi tidak bergantung pada FPS halaman.
+   32px agar tidak berubah jadi panah di tepi layar. Hotspot 1 1 = ujung bilah. */
+@media (hover: hover) and (pointer: fine) {
+  html { cursor: url('/cursors/kunai-normal.png') 1 1, auto; }
+  a, button, [role='button'], .cursor-pointer, .pf-hero-photo { cursor: url('/cursors/kunai-hover.png') 1 1, pointer; }
 }
