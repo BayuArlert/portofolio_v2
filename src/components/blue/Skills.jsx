@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Brain, LayoutTemplate, Server, Wrench } from 'lucide-react';
 import { skillGroups } from '../../data/portfolio';
@@ -94,11 +94,7 @@ const GroupTitle = ({ g, on, onToggle }) => {
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-2 text-[0.8125rem] font-bold transition cursor-pointer ${
-        on
-          ? 'border-[var(--sky)] bg-[#1d4ed8] text-white shadow-[0_0_24px_rgba(96,165,250,0.75)]'
-          : 'border-[rgba(96,165,250,0.45)] bg-[#0f1a3a] text-[var(--text)]'
-      }`}
+      className="pf-group-title inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[rgba(96,165,250,0.45)] bg-[#0f1a3a] px-3 py-2 text-[0.8125rem] font-bold text-[var(--text)] cursor-pointer"
     >
       <Icon size="0.9375rem" className="text-[var(--sky)]" /> {g.title}
     </button>
@@ -108,19 +104,83 @@ const GroupTitle = ({ g, on, onToggle }) => {
 const SkillTree = () => {
   const still = useReducedMotion();
   const [pinned, setPinned] = useState(null); // dari klik
-  const [hover, setHover] = useState(null);
-  const active = hover ?? pinned;
-  const cls = (gi) => (active === null ? '' : active === gi ? 'is-on' : 'is-off');
+  const root = useRef(null);
+  const now = useRef(null);
+  // Sorotan ditulis langsung ke class, bukan state: hover tidak merender ulang ±100 elemen animasi
+  const paint = (active) => {
+    if (active === now.current) return;
+    now.current = active;
+    root.current.querySelectorAll('[data-g]').forEach((el) => {
+      const on = Number(el.dataset.g) === active;
+      el.classList.toggle('is-on', active !== null && on);
+      el.classList.toggle('is-off', active !== null && !on);
+    });
+  };
+  // tunggu sebentar: mouse yang hanya lewat tidak memicu apa-apa
+  const timer = useRef(0);
+  const setHover = (gi) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => paint(gi ?? pinned), gi === null ? 60 : 130);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const toggle = (gi) => {
+    clearTimeout(timer.current);
+    const next = pinned === gi ? null : gi;
+    setPinned(next);
+    paint(next);
+  };
+  /* Satu hitungan posisi untuk seluruh pohon (bukan 22 bunga yang masing-masing mendeteksi mouse):
+     kuadran menentukan kelompok, bunga terdekat dalam radius ikut berputar. */
+  const spinning = useRef(null);
+  const spin = (li) => {
+    if (li === spinning.current) return;
+    spinning.current?.classList.remove('is-spin');
+    li?.classList.add('is-spin');
+    spinning.current = li;
+  };
+  const queued = useRef(0);
+  const track = (e) => {
+    if (e.pointerType !== 'mouse' || queued.current) return;
+    const { clientX, clientY } = e;
+    queued.current = requestAnimationFrame(() => {
+      queued.current = 0;
+      const box = root.current.getBoundingClientRect();
+      const x = ((clientX - box.left) / box.width) * W;
+      const y = ((clientY - box.top) / box.height) * H;
+      setHover(SLOTS.findIndex((sl) => sl.left === x < W / 2 && (sl.y < H / 2) === y < 310));
+      let best = null;
+      let dist = 46;
+      BRANCHES.forEach((br, gi) =>
+        br.items.forEach((it, i) => {
+          const d = Math.hypot(it.x - x, it.y + 12 - y);
+          if (d < dist) {
+            dist = d;
+            best = [gi, i];
+          }
+        })
+      );
+      spin(best && root.current.querySelector(`div[data-g="${best[0]}"] li:nth-child(${best[1] + 1})`));
+    });
+  };
+  useEffect(() => () => cancelAnimationFrame(queued.current), []);
+
   const pct = (x, y) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
 
   return (
     <motion.div
+      ref={root}
       className="pf-tree relative mx-auto mt-8 w-full"
       style={{ aspectRatio: `${W} / ${H}` }}
       initial={still ? 'show' : 'hidden'}
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}
-      onPointerLeave={() => setHover(null)}
+      onPointerMove={track}
+      onPointerLeave={() => {
+        cancelAnimationFrame(queued.current);
+        queued.current = 0;
+        setHover(null);
+        spin(null);
+      }}
     >
       <FallingPetals count={8} />
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" aria-hidden="true">
@@ -132,7 +192,7 @@ const SkillTree = () => {
           </linearGradient>
         </defs>
         {BRANCHES.map((b, gi) => (
-          <g key={b.title.x + b.y} className={`pf-tree-part ${cls(gi)}`}>
+          <g key={b.title.x + b.y} className="pf-tree-part" data-g={gi}>
             {b.items.map((it) => (
               <motion.path key={it.name} d={it.twig} stroke="#4c7fe0" strokeWidth="2.2" variants={draw(it.delay - 0.35, 0.4)} />
             ))}
@@ -152,10 +212,10 @@ const SkillTree = () => {
       ))}
 
       {BRANCHES.map((b, gi) => (
-        <div key={skillGroups[gi].title} className={`pf-tree-part ${cls(gi)}`} role="group" aria-label={skillGroups[gi].title}>
-          <span className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={pct(b.title.x, b.title.y)} onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(gi)}>
+        <div key={skillGroups[gi].title} className="pf-tree-part" data-g={gi} role="group" aria-label={skillGroups[gi].title}>
+          <span className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={pct(b.title.x, b.title.y)}>
             <motion.span className="block" variants={label(b.delay + 0.9)}>
-              <GroupTitle g={skillGroups[gi]} on={active === gi} onToggle={() => setPinned((v) => (v === gi ? null : gi))} />
+              <GroupTitle g={skillGroups[gi]} on={pinned === gi} onToggle={() => toggle(gi)} />
             </motion.span>
           </span>
           {b.buds.map((bud, i) => (
@@ -167,9 +227,8 @@ const SkillTree = () => {
             {b.items.map((it) => (
               <li
                 key={it.name}
-                className="pf-flower absolute flex w-max -translate-x-1/2 flex-col items-center"
+                className="pf-flower pointer-events-none absolute flex w-max -translate-x-1/2 flex-col items-center"
                 style={{ ...pct(it.x, it.y), marginTop: `${-it.size / 32}rem` }}
-                onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(gi)}
               >
                 <motion.span className="block" variants={bloom(it.delay)}>
                   <span className="pf-flower-spin block"><Blossom size={Math.round(it.size)} /></span>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { ExternalLink, Github, MessageCircle } from 'lucide-react';
 import { profile, projects, projectFilters } from '../../data/portfolio';
@@ -11,6 +11,7 @@ const MAX_TILT = 9;
 /* Kartu miring 3D mengikuti kursor + kilau biru. Sentuh & kurangi-gerakan: datar. */
 const TiltCard = ({ children }) => {
   const still = useReducedMotion();
+  const glare = useRef(null);
   const rotateX = useSpring(useMotionValue(0), SPRING);
   const rotateY = useSpring(useMotionValue(0), SPRING);
 
@@ -21,8 +22,7 @@ const TiltCard = ({ children }) => {
     const py = (e.clientY - box.top) / box.height;
     rotateX.set((0.5 - py) * 2 * MAX_TILT);
     rotateY.set((px - 0.5) * 2 * MAX_TILT);
-    e.currentTarget.style.setProperty('--mx', `${px * 100}%`);
-    e.currentTarget.style.setProperty('--my', `${py * 100}%`);
+    glare.current.style.transform = `translate3d(${e.clientX - box.left}px, ${e.clientY - box.top}px, 0)`;
   };
   const leave = () => {
     rotateX.set(0);
@@ -37,7 +37,7 @@ const TiltCard = ({ children }) => {
         style={{ rotateX, rotateY, transformPerspective: 900 }}
       >
         {children}
-        <span className="pf-tilt-glare" aria-hidden="true" />
+        <span ref={glare} className="pf-tilt-glare" aria-hidden="true" />
       </motion.article>
     </div>
   );
