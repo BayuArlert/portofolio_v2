@@ -160,7 +160,7 @@ const HeroPhoto = () => {
       aria-label={`${profile.fullName} — arahkan kursor untuk melihat foto berkimono`}
     >
       <div className="pf-hero-glow" />
-      <img src={profile.photos.formal} alt="" width="880" height="900" className="pf-hero-img pf-hero-formal" draggable="false" />
+      <img src={profile.photos.formal} alt={`${profile.fullName} — Full-Stack Web Developer & AI Builder`} width="880" height="900" className="pf-hero-img pf-hero-formal" draggable="false" />
       <img src={profile.photos.alt} alt="" width="880" height="900" className="pf-hero-img pf-hero-alt" draggable="false" />
       <Blossom size={42} className="pf-glow-img absolute right-[8%] top-[16%] pointer-events-none" />
       <Blossom size={26} className="pf-glow-img absolute left-[10%] top-[42%] pointer-events-none" />
