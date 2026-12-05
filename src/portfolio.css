@@ -293,27 +293,58 @@ body {
    keduanya diatur dari progres scroll di FanFlow.jsx */
 .pf-fan-flap { transform-origin: 51% 70% !important; will-change: transform; }
 
-/* Projects: kilau mengikuti kursor + screenshot bergeser saat hover */
-.pf-tilt .pf-card:hover { transform: none; }
-.pf-tilt .pf-card { transition: border-color .25s; }
-.pf-tilt:hover .pf-card { will-change: transform; }
-.pf-tilt-glare {
+/* Projects: roda kartu */
+.pf-wheel {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y; /* geser horizontal untuk memutar, vertikal tetap scroll halaman */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+.pf-wheel-card {
   position: absolute;
-  left: -260px;
-  top: -260px;
-  width: 520px;
-  height: 520px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .3s;
-  /* digeser dengan transform, jadi tidak digambar ulang tiap gerakan mouse */
-  background: radial-gradient(circle, rgba(125, 211, 252, 0.28), transparent 70%);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: left;
+  border-radius: 1.125rem;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #172242, #0f1730);
+  box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.95);
+  will-change: transform, opacity;
+  transition: border-color .3s, box-shadow .3s;
 }
-.pf-pan { object-position: 0% 0%; transform-origin: 0 0; transition: transform .8s ease-out; }
-@media (hover: hover) {
-  .pf-tilt:hover .pf-tilt-glare { opacity: 1; }
-  .pf-tilt:hover .pf-pan { transform: scale(1.18) translate(-12%, -8%); transition: transform 3.5s ease-out; }
+.pf-wheel-card.is-active { border-color: rgba(125, 211, 252, 0.7); box-shadow: 0 24px 60px -18px rgba(37, 99, 235, 0.85); }
+.pf-wheel-img { position: relative; display: block; height: 58%; overflow: hidden; background: #0a1022; }
+.pf-wheel-img img { width: 100%; height: 100%; object-fit: cover; object-position: left top; pointer-events: none; transition: transform 3.5s ease-out; transform-origin: 0 0; }
+@media (hover: hover) { .pf-wheel-card.is-active:hover .pf-wheel-img img { transform: scale(1.12) translate(-6%, -4%); } }
+.pf-wheel-badge { position: absolute; left: 0.625rem; top: 0.625rem; border-radius: 999px; background: #1d4ed8; padding: 0.2rem 0.55rem; font-size: 0.625rem; font-weight: 700; }
+.pf-wheel-body { display: flex; flex: 1; flex-direction: column; gap: 0.35rem; padding: 0.875rem 1rem; min-height: 0; }
+.pf-wheel-no { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.18em; color: var(--blue-bright); text-transform: uppercase; }
+.pf-wheel-title { font-size: 0.875rem; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pf-wheel-tech { margin-top: auto; font-size: 0.625rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 767px) {
+  .pf-wheel-body { padding: 0.625rem 0.75rem; }
+  .pf-wheel-title { font-size: 0.75rem; }
+  .pf-wheel-tech { display: none; }
 }
+.pf-wheel-ring { position: absolute; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.pf-wheel-ring svg { max-width: none; }
+.pf-wheel-info { position: absolute; left: 50%; z-index: 120; width: min(22rem, 90vw); transform: translateX(-50%); text-align: center; }
+.pf-wheel-caret { display: block; font-size: 0.75rem; color: var(--sky); text-shadow: 0 0 12px rgba(125, 211, 252, 0.8); }
+.pf-wheel-count { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.25em; color: var(--muted); }
+.pf-wheel-arrow {
+  display: inline-grid; place-items: center;
+  width: 2.25rem; height: 2.25rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--blue-bright); font-size: 0.625rem;
+  transition: border-color .25s, background .25s, color .25s;
+}
+.pf-wheel-arrow:hover { border-color: var(--sky); background: rgba(37, 99, 235, 0.25); color: #fff; }
+.pf-wheel-hint { margin-top: 0.875rem; font-size: 0.625rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(147, 163, 196, 0.55); white-space: nowrap; }
+@media (pointer: coarse) { .pf-wheel-arrow { width: 2.75rem; height: 2.75rem; } }
 
 /* Skills: pohon sakura */
 /* mouse hanya dicek terhadap kotak bunga & label, bukan terhadap garis SVG dahan (berat) */
@@ -333,6 +364,7 @@ svg .pf-tree-part { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .pf-slow-spin { animation: none; }
   .pf-pan, .pf-flower-spin { transition: none !important; transform: none !important; }
+  .pf-wheel-img img { transition: none !important; transform: none !important; }
   .pf-petal, .pf-float, .pf-marquee, .pf-caret, .pf-fan-body, .pf-fan-tassel { animation: none !important; }
   .pf-hero-img { transition: opacity .3s !important; transform: none !important; filter: none !important; }
 }
